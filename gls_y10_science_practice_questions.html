@@ -1,0 +1,210 @@
+
+<h2 class="sr-only">GL Science Practice Questions Year 10 — 40 random multiple choice questions per session</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#root{padding:1rem 0;max-width:660px;font-family:var(--font-sans)}
+#start{text-align:center;padding:3rem 1rem}
+#start h1{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:.5rem}
+#start p{font-size:15px;color:var(--color-text-secondary);margin-bottom:1.5rem;line-height:1.6}
+#quiz{display:none}
+#end{display:none;text-align:center;padding:3rem 1rem}
+.prog-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.prog-bg{background:var(--color-background-secondary);border-radius:99px;height:5px;margin-bottom:1.5rem}
+.prog-fill{background:#1D9E75;border-radius:99px;height:5px;transition:width .35s}
+.q-text{font-size:17px;font-weight:500;color:var(--color-text-primary);line-height:1.55;margin-bottom:1.25rem}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:13px 16px;text-align:left;font-size:15px;color:var(--color-text-primary);cursor:pointer;display:flex;align-items:flex-start;gap:11px;width:100%}
+.opt:hover:not([disabled]){background:var(--color-background-secondary);border-color:var(--color-border-primary)}
+.opt[disabled]{cursor:default}
+.lbl{font-size:13px;font-weight:500;color:var(--color-text-secondary);min-width:16px;padding-top:2px;flex-shrink:0}
+.opt.correct{background:#EAF3DE;border-color:#639922}
+.opt.correct .lbl{color:#3B6D11}
+.opt.wrong{background:#FCEBEB;border-color:#A32D2D}
+.opt.wrong .lbl{color:#791F1F}
+.opt.reveal{background:#EAF3DE;border-color:#639922}
+.opt.reveal .lbl{color:#3B6D11}
+.fb{margin-top:1rem;border-radius:var(--border-radius-md);padding:11px 15px;font-size:14px;line-height:1.5;display:none}
+.fb.ok{background:#EAF3DE;color:#27500A;display:block}
+.fb.no{background:#FCEBEB;color:#501313;display:block}
+.nxt{margin-top:1rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 22px;font-size:14px;font-weight:500;cursor:pointer;color:var(--color-text-primary);display:none}
+.nxt:hover{background:var(--color-background-secondary)}
+.big-btn{background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:11px 28px;font-size:15px;font-weight:500;cursor:pointer;color:var(--color-text-primary)}
+.big-btn:hover{background:var(--color-background-secondary)}
+.end-score{font-size:52px;font-weight:500;color:var(--color-text-primary);line-height:1;margin-bottom:8px}
+.end-msg{font-size:15px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+</style>
+
+<div id="root">
+  <div id="start">
+    <h1>GL Science Practice Questions</h1>
+    <p>Year 10 · 40 random questions per session<br>You have 3 attempts per question before the answer is revealed.</p>
+    <button class="big-btn" onclick="startQuiz()">Start</button>
+  </div>
+  <div id="quiz">
+    <div class="prog-meta">
+      <span id="qlabel">Question 1 of 40</span>
+      <span id="slabel">Score: 0</span>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+    <div class="q-text" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb"></div>
+    <button class="nxt" id="nxt" onclick="nextQ()"></button>
+  </div>
+  <div id="end">
+    <div class="end-score" id="escore"></div>
+    <div class="end-msg" id="emsg"></div>
+    <button class="big-btn" onclick="startQuiz()">New session</button>
+  </div>
+</div>
+
+<script>
+const BANK = [
+  {q:"Joel's investigation into workplace stress and heart disease only tested men of various ages. What was the bias in the investigation?",o:["The investigation only lasted one year","The only organ studied was the heart","The investigation only tested men","The age of the participants varied"],a:2},
+  {q:"A graph shows that lifetime heart disease risk increases with total blood cholesterol level. Which conclusion would scientists most likely reach?",o:["As cholesterol increases, women have greater risk than men","Individuals with cholesterol below 100 mg/dL have no risk","Low cholesterol levels reduce the risk of heart disease in both women and men","The likelihood of developing heart disease is related to family history"],a:2},
+  {q:"Two isotopes of the same element must have the same...",o:["Atomic mass and number of neutrons","Atomic mass and number of protons","Chemical symbol and number of neutrons","Chemical symbol and number of protons"],a:3},
+  {q:"A tyre gauge shows low pressure in a car tyre. Which explanation is correct?",o:["Fewer collisions are occurring between gas molecules and the inner tyre surface","Collisions between gas molecules and the inner surface are increasing","The molecules are moving more randomly than at higher pressure","The motion of molecules is changing and therefore unstable"],a:0},
+  {q:"After a long drive, tyre pressure is higher than before. Which explanation is correct?",o:["The temperature of the air in the tyre has increased","The movement of the car caused gas molecules to move more randomly","The volume of the tyre has increased","The direction of the gas molecules changed frequently during the drive"],a:0},
+  {q:"An energy pyramid models flow of energy in an Antarctic ecosystem. Which statement describes how energy flows?",o:["Energy is lost between each level","Energy is consumed only at Level 1","The most energy is available at Level 3","Equal amounts of energy are transferred between levels"],a:0},
+  {q:"In the food chain: plankton → fish → squid → seal → whale. What is the role of the fish?",o:["Producer","Decomposer","Primary consumer","Secondary consumer"],a:2},
+  {q:"A new net significantly increases the number of squid caught. Based on the food chain (plankton→fish→squid→seal→whale), what is the most likely effect?",o:["A decrease in the population of fish","An increase in the number of whales","A decrease in the population of seals","An increase in the amount of plankton"],a:0},
+  {q:"Scientists record mass of squid caught using a new net over five years. Which additional measurement would be LEAST useful?",o:["Mass of squid caught using older technology in a similar area","Average mass of individual seals in the area","Population numbers of fish in the area","Average heart rate of whales in the area"],a:3},
+  {q:"A sodium (Na) atom has 11 protons. A sodium ion has 10 electrons. What is the electrical charge of this ion?",o:["-1 (negative)","0 (neutral)","+1 (positive)","+2 (positive)"],a:2},
+  {q:"Ball 2 is dropped from 3m and ball 1 from 1.5m simultaneously. Which statement supports the hypothesis that ball 2 hits the ground faster?",o:["Ball 2 will accelerate over a longer period of time than ball 1","There is no resultant force acting on ball 1","The force acting on ball 2 is greater than the force on ball 1","Ball 1 is closer to the ground so resistance to its fall is greater"],a:0},
+  {q:"A neutral chlorine (Cl) atom has 17 protons and 18 neutrons. How many electrons are in a chlorine ion (Cl⁻)?",o:["16","17","18","19"],a:2},
+  {q:"Ground beetles show colour variation from light to dark brown. After two years in a dark soil environment, what is most likely to happen to the population?",o:["Equal numbers of all colours remain","Light brown beetles become more common","Dark brown beetles become more common","All beetles become the same mid-brown colour"],a:2},
+  {q:"A student uses a golf ball to model the mass of a proton. Using the same scale, how could the mass of an electron be modelled?",o:["A grapefruit","A basketball","A sand grain","A plastic marble"],a:2},
+  {q:"A wood-burning stove heats the air in a room. What types of heat transfer are involved?",o:["Conduction and convection","Radiation and conduction","Radiation and convection","Radiation, convection and conduction"],a:3},
+  {q:"Petroleum is separated into useful fractions by fractional distillation. Which property does this rely on?",o:["Different hydrocarbons have different masses","Different hydrocarbons contain different elements","Different hydrocarbons have different chemical reactions","Different hydrocarbons have different boiling points"],a:3},
+  {q:"Rehan boils group 1 corn seeds (20% viable) and leaves group 2 at room temperature (90% viable). Which statement about his results is correct?",o:["Corn seeds become completely unviable if boiled","10% of seeds in group 2 became too hot to grow","80% of seeds in group 1 are healthy enough to grow","If corn seeds are boiled, their viability is reduced"],a:3},
+  {q:"Viable corn seeds release hydrogen ions. Tetrazolium turns red in the presence of hydrogen ions. What results should Rehan expect?",o:["The viable corn seeds should turn red","All of the corn seeds should turn red","The unviable corn seeds should turn red","None of the corn seeds should turn red"],a:0},
+  {q:"Rehan used 250 seeds per group. Group 1 is 20% viable, Group 2 is 90% viable. How many red seeds are in each group?",o:["50 in group 1 and 225 in group 2","250 in group 1 and 250 in group 2","0 in group 1 and 250 in group 2","125 in group 1 and 125 in group 2"],a:0},
+  {q:"Which observation would an ancient scholar most likely have used to support the idea that Earth is a sphere?",o:["Geographical features get smaller as a traveller moves farther away","Ships travelling away from shore disappear from the bottom to the top","The position of the Sun changes with the seasons","Stars appear to be round in the night sky"],a:1},
+  {q:"Fossils of a large unknown penguin species were found in Peru. Its skull is compared to a modern Peruvian penguin's skull. Which statement is most likely correct?",o:["The penguins had different feeding styles","The penguins had adapted to similar climates","The modern penguin has better night vision","The modern penguin has more advanced social groups"],a:0},
+  {q:"Jordan used a self-heating pack to treat a pulled muscle. The pack heats up when two liquids mix. Which type of energy causes the pack to produce heat?",o:["Chemical","Thermal","Kinetic","Electrostatic"],a:0},
+  {q:"The liquids in Jordan's self-heating pack react and produce heat. What does this tell you about the reaction?",o:["It is an exothermic reaction","It is an endothermic reaction","It is a combustion reaction","It is a neutralisation reaction"],a:0},
+  {q:"Sara uses a displacement can to find the volume of a rock. Which statement is true?",o:["The mass of water displaced equals the mass of the rock","The volume of water displaced equals the volume of the rock","The number of particles in the water displaced equals the number in the rock","The density of water displaced equals the density of the rock"],a:1},
+  {q:"A rock has mass 761.4 g and volume 324 cm³. What is its density?",o:["0.426 g/cm³","0.851 g/cm³","2.35 g/cm³","2.67 g/cm³"],a:2},
+  {q:"Rock densities: basalt 2.86, granite 2.67, sandstone 2.35, coal 1.32, pumice 0.61 g/cm³. Water density = 1 g/cm³. Which rock(s) will float in water?",o:["Basalt only","Pumice only","Coal and pumice","Basalt, granite, sandstone and coal"],a:1},
+  {q:"The top row of the periodic table has only two elements. Which statement best explains why?",o:["Only noble gases are located on the top row","The top row contains the two lightest elements","Electrons in shells tend to be together in pairs","The innermost electron shell holds only two electrons"],a:3},
+  {q:"Forces on a box: 4N up, 4N down, 5N left, 2N right. What is the resultant force?",o:["3N to the left","3N to the right","0N (balanced)","6N upward"],a:0},
+  {q:"Mistletoe is a parasitic plant that gets nutrients directly from a tree. What impact is this most likely to have on the tree?",o:["The tree produces more sap","The growth of the tree is reduced","Chemical reactions inside the tree speed up","The roots of the tree will grow deeper"],a:1},
+  {q:"Ahmed rubs a plastic rod with a cloth and it becomes negatively charged. How does the rod become negatively charged?",o:["Protons move from the cloth to the plastic rod","Electrons move from the cloth to the plastic rod","Protons move from the plastic rod to the cloth","Electrons move from the plastic rod to the cloth"],a:1},
+  {q:"Ahmed charges a second identical plastic rod. What happens when the two charged rods are brought near each other?",o:["Both rods lose their charge","The rods attract each other","The rods repel each other","There is no force between the rods"],a:2},
+  {q:"Which statement correctly describes a larger substance made by linking smaller substances in living things?",o:["Nucleotides are linked to make up DNA","Amino acids are linked to make up DNA","Proteins are linked to make up nucleotides","Nucleic acids are linked to make up proteins"],a:0},
+  {q:"An arrow object is placed beyond 2F in front of a converging lens. What is the image formed?",o:["The same size and upright","Diminished and inverted","Enlarged and upright","Enlarged and inverted"],a:1},
+  {q:"Two parent butterflies with normal wings have offspring with altered wing shapes. What is the most likely cause?",o:["Cell division","An adaptation","A pathogen","A genetic mutation"],a:3},
+  {q:"Sofia heats an unknown substance and records temperature vs time. Her statement predicts temperature stays the same during a change of state. Which is true when comparing to her graph?",o:["Sofia's statement is not supported by the results","Sofia's statement is supported by the results","Sofia's statement is partly supported by the results","It is not possible to tell whether Sofia's statement is supported"],a:1},
+  {q:"Peng builds a plant cell model using different foods in a bowl. What do the different pieces of food represent?",o:["Substances that the cell consumes","Structures that perform different cell activities","Tissues that are formed by different cells","The breakup of parts during cell division"],a:1},
+  {q:"A graph shows radioactive iodine decaying from 40g. After 8 days it is ~20g. What is the half-life of radioactive iodine?",o:["8 days","16 days","32 days","48 days"],a:0},
+  {q:"Ali tests metals with water and acid. Magnesium reacts with both, zinc only with acid, tin slowly with acid, copper with neither. Order from most to least reactive?",o:["Zinc, copper, magnesium, tin","Copper, tin, zinc, magnesium","Magnesium, tin, zinc, copper","Magnesium, zinc, tin, copper"],a:3},
+  {q:"A student's hypothesis is supported by data from repeated controlled experiments. What is the next step?",o:["Form a theory","Draw a conclusion","Perform more experiments","Update the hypothesis"],a:1},
+  {q:"Scientists identify a new fungus classified as a decomposer. Which statement best describes its role?",o:["It removes energy through oxidation","It replicates by injecting a host cell","It breaks organic matter into its components","It produces carbohydrates in the presence of sunlight"],a:2},
+  {q:"In 1909, Rutherford found that some alpha particles bounced back from gold foil. He proposed that atoms have a small dense nucleus surrounded by empty space. This proposal is best described as...",o:["A hypothesis","A conclusion","An observation","A theory"],a:0},
+  {q:"Mira investigates whether temperature affects the breakdown of hydrogen peroxide by catalase. Which is the best hypothesis?",o:["If temperature is decreased, then less catalase should be added","Catalase is the only enzyme that produces oxygen and water with hydrogen peroxide","If oxygen is produced, then catalase is chemically active","If temperature is increased, the amount of oxygen produced increases"],a:3},
+  {q:"Mira's graph shows breakdown of hydrogen peroxide at different temperatures. Which statement about her results is correct?",o:["At 1.0 minutes, the solution at 20°C had released the most oxygen","At 3.0 minutes, the solution at 30°C had released just over 50 mL of water","At 2.0 minutes, the solution at 20°C had released just over 20 mL of oxygen","The solution at 10°C released the most oxygen of all temperatures tested"],a:2},
+  {q:"What is the relative molecular mass of ammonium nitrate (NH₄NO₃)? (H=1, N=14, O=16)",o:["60","80","64","78"],a:1},
+  {q:"In the redox reaction: 2Al + Fe₂O₃ → Al₂O₃ + 2Fe. What is oxidised?",o:["Iron (Fe)","Aluminium (Al)","Oxygen (O)","Iron oxide (Fe₂O₃)"],a:1},
+  {q:"Jack investigates refraction. Light from acrylic to glass refracts to 39° (from 40°). Glass to water refracts to 47° (from 40°). What happens when light passes from acrylic to water?",o:["The angle of refraction will be greater than the angle of incidence","The angle of refraction will be less than the angle of incidence","The angle of refraction will equal the angle of incidence","The angle of refraction will be 90°"],a:0},
+  {q:"Hilda investigates heat absorption by different materials using a hairdryer. What is the independent variable?",o:["The temperature on the thermometer","The length of time the hairdryer is used","The type of hairdryer","The type of material"],a:3},
+  {q:"Hilda tests four materials: white dull, silver shiny, black dull, black shiny. Which material will experience the greatest temperature change?",o:["Material 1 (white dull)","Material 2 (silver shiny)","Material 3 (black dull)","Material 4 (black shiny)"],a:2},
+  {q:"Caroline tests three water filters to see which removes the most chlorine. What would be her control in the experiment?",o:["The unfiltered tap water","The three filters","The filtered water","The amount of chlorine"],a:0},
+  {q:"Which statement describes how a radioactive isotope is different from a stable isotope?",o:["A radioactive isotope has a stable nucleus containing extra protons","A radioactive isotope has a stable nucleus that absorbs smaller particles","A radioactive isotope has an unstable nucleus that emits smaller particles","A radioactive isotope has an unstable nucleus that becomes larger over time"],a:2},
+  {q:"A graph shows lynx and snowshoe hare populations over time. Which statement best describes what the graph shows?",o:["Both populations vary randomly and independently","Both populations increase and decrease at the same time","The average lynx population is greater than the average hare population","A change in the hare population happens before a similar change in the lynx population"],a:3},
+];
+
+function shuffle(arr){
+  let a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const LABELS=['A','B','C','D'];
+let session=[],cur=0,score=0,attempts=0,done=false;
+
+function startQuiz(){
+  session=shuffle(BANK).slice(0,40);
+  cur=0;score=0;
+  document.getElementById('start').style.display='none';
+  document.getElementById('end').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  showQ();
+}
+
+function showQ(){
+  attempts=0;done=false;
+  const item=session[cur];
+  document.getElementById('qlabel').textContent=`Question ${cur+1} of ${session.length}`;
+  document.getElementById('slabel').textContent=`Score: ${score}`;
+  document.getElementById('pfill').style.width=`${(cur/session.length)*100}%`;
+  document.getElementById('qtext').textContent=item.q;
+  document.getElementById('fb').className='fb';
+  document.getElementById('fb').textContent='';
+  document.getElementById('nxt').style.display='none';
+  const opts=document.getElementById('opts');
+  opts.innerHTML='';
+  item.o.forEach((txt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="lbl">${LABELS[i]}</span><span>${txt}</span>`;
+    btn.onclick=()=>pick(i,btn);
+    opts.appendChild(btn);
+  });
+}
+
+function pick(i,btn){
+  if(done)return;
+  const item=session[cur];
+  const allBtns=document.querySelectorAll('.opt');
+  if(i===item.a){
+    done=true;score++;
+    btn.classList.add('correct');
+    allBtns.forEach(b=>b.setAttribute('disabled',''));
+    const fb=document.getElementById('fb');
+    fb.className='fb ok';
+    fb.textContent='Correct!';
+    const nxt=document.getElementById('nxt');
+    nxt.textContent=cur+1<session.length?'Next question →':'See my results';
+    nxt.style.display='inline-block';
+    document.getElementById('slabel').textContent=`Score: ${score}`;
+  } else {
+    attempts++;
+    btn.classList.add('wrong');
+    btn.setAttribute('disabled','');
+    const fb=document.getElementById('fb');
+    if(attempts>=3){
+      done=true;
+      allBtns.forEach(b=>b.setAttribute('disabled',''));
+      allBtns[item.a].classList.add('reveal');
+      fb.className='fb no';
+      fb.textContent=`Not this time. The correct answer was ${LABELS[item.a]}: ${item.o[item.a]}`;
+      const nxt=document.getElementById('nxt');
+      nxt.textContent=cur+1<session.length?'Next question →':'See my results';
+      nxt.style.display='inline-block';
+      document.getElementById('slabel').textContent=`Score: ${score}`;
+    } else {
+      fb.className='fb no';
+      fb.textContent=`Incorrect — try again! (${3-attempts} attempt${3-attempts===1?'':'s'} left)`;
+    }
+  }
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=session.length) showEnd();
+  else showQ();
+}
+
+function showEnd(){
+  document.getElementById('quiz').style.display='none';
+  document.getElementById('end').style.display='block';
+  document.getElementById('pfill').style.width='100%';
+  const pct=Math.round((score/session.length)*100);
+  document.getElementById('escore').textContent=`${score} / ${session.length}`;
+  const msg=pct>=80?'Excellent work!':pct>=60?'Good effort — keep revising!':'Keep practising — you\'ll get there!';
+  document.getElementById('emsg').textContent=`${pct}% — ${msg}`;
+}
+</script>
